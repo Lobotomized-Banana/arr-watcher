@@ -2,6 +2,7 @@
 .env
 *.env
 !.env.template
+config/api-keys.conf
 
 # runtime state
 data/

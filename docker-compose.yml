@@ -22,3 +22,6 @@ services:
       # TrueNAS host path -> /media (same mapping the arrs use)
       - /mnt/Storage/Media:/media
       - ./data:/data
+      # Config file (TrueNAS host path or ./config/api-keys.conf -> /config).
+      # Keys here can replace the .env entries below; env vars win on conflict.
+      - ./config:/config:ro

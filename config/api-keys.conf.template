@@ -1,0 +1,17 @@
+# arr-watcher config file — mount this directory to /config in the container.
+# Copy to api-keys.conf and fill in. Environment variables override this file.
+# (Same KEY=VALUE format as .env.)
+
+# --- arr apps ---
+RADARR_URL=http://192.168.1.38:30025
+RADARR_API_KEY=PASTE_RADARR_KEY_HERE
+
+SONARR_URL=http://192.168.1.38:30113
+SONARR_API_KEY=PASTE_SONARR_KEY_HERE
+
+# --- paths (as the arr containers see them) ---
+WATCH_DIR=/media/Disc_rips/encoded
+STATE_FILE=/data/processed.json
+POLL_INTERVAL=60
+RADARR_ROOT=/media
+SONARR_ROOT=/media/shows

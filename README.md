@@ -56,11 +56,16 @@ with Packages read/write on this repo.)
 
 ```bash
 # copy this folder to TrueNAS, e.g. /mnt/Storage/Media/Disc_rips/arr-watcher
-# or /root/arr-watcher. Then:
-cp .env.template .env
-nano .env            # paste your Radarr + Sonarr API keys
+# or /root/arr-watcher. Then pick ONE config style:
+#
+# A) volume-mounted config file (recommended on TrueNAS):
+cp config/api-keys.conf.template config/api-keys.conf
+nano config/api-keys.conf   # paste your Radarr + Sonarr API keys
 mkdir -p data
 docker compose up -d --build
+#
+# B) .env file instead of the mounted config:
+# cp .env.template .env && nano .env   (env vars override the config file)
 docker logs -f arr-watcher
 ```
 

@@ -27,15 +27,47 @@ import urllib.request
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("arr-watcher")
 
-RADARR_URL = os.environ.get("RADARR_URL", "http://192.168.1.38:30025").rstrip("/")
-RADARR_KEY = os.environ.get("RADARR_API_KEY", "")
-SONARR_URL = os.environ.get("SONARR_URL", "http://192.168.1.38:30113").rstrip("/")
-SONARR_KEY = os.environ.get("SONARR_API_KEY", "")
-WATCH_DIR = os.environ.get("WATCH_DIR", "/media/Disc_rips/encoded")
-STATE_FILE = os.environ.get("STATE_FILE", "/data/processed.json")
-POLL = int(os.environ.get("POLL_INTERVAL", "60"))
-RADARR_ROOT = os.environ.get("RADARR_ROOT", "/media")
-SONARR_ROOT = os.environ.get("SONARR_ROOT", "/media/shows")
+# Config file (volume-mounted, e.g. TrueNAS host path -> /config) provides
+# defaults; real environment variables override the file.
+CONFIG_FILE = os.environ.get("CONFIG_FILE", "/config/api-keys.conf")
+
+
+def load_file_config(path):
+    cfg = {}
+    try:
+        with open(path) as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                k = k.strip()
+                v = v.strip().strip('"').strip("'")
+                if k:
+                    cfg[k] = v
+    except FileNotFoundError:
+        return {}
+    if cfg:
+        log.info("Loaded %d keys from %s", len(cfg), path)
+    return cfg
+
+
+_file_cfg = load_file_config(CONFIG_FILE)
+
+
+def cfg(name, default=""):
+    return os.environ.get(name) or _file_cfg.get(name) or default
+
+
+RADARR_URL = cfg("RADARR_URL", "http://192.168.1.38:30025").rstrip("/")
+RADARR_KEY = cfg("RADARR_API_KEY")
+SONARR_URL = cfg("SONARR_URL", "http://192.168.1.38:30113").rstrip("/")
+SONARR_KEY = cfg("SONARR_API_KEY")
+WATCH_DIR = cfg("WATCH_DIR", "/media/Disc_rips/encoded")
+STATE_FILE = cfg("STATE_FILE", "/data/processed.json")
+POLL = int(cfg("POLL_INTERVAL", "60"))
+RADARR_ROOT = cfg("RADARR_ROOT", "/media")
+SONARR_ROOT = cfg("SONARR_ROOT", "/media/shows")
 VIDEO_EXTS = {".mkv", ".mp4", ".avi", ".m4v"}
 
 TITLE_YEAR_RE = re.compile(r"^(?P<title>.+?)\s*\((?P<year>\d{4})\)")
