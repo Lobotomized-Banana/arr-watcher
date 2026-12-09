@@ -20,7 +20,39 @@ Rules:
 - Do NOT point Tdarr output at the final library. `encoded/` is staging.
 - Do NOT delete the `completed/` original until the arr import is confirmed.
 
-## 2. Deploy on TrueNAS
+## 2. Deploy on TrueNAS (via GHCR)
+
+Once pushed to GitHub, Actions builds and publishes the image to
+`ghcr.io/<your-user>/arr-watcher:latest` automatically. On TrueNAS:
+
+```bash
+# make the package visible: GitHub → profile → Packages → arr-watcher
+# → Package settings → Change visibility (public), or grant the TrueNAS
+# user access for a private package
+docker pull ghcr.io/<your-user>/arr-watcher:latest
+```
+
+then point the compose file at it instead of building:
+
+```yaml
+services:
+  arr-watcher:
+    image: ghcr.io/<your-user>/arr-watcher:latest
+    # build: .   # no longer needed
+```
+
+Manual alternative (no Actions): from any logged-in machine,
+
+```bash
+echo "$CR_PAT" | docker login ghcr.io -u <your-user> --password-stdin
+docker tag arr-watcher:1.0 ghcr.io/<your-user>/arr-watcher:1.0
+docker push ghcr.io/<your-user>/arr-watcher:1.0
+```
+
+(`CR_PAT` = a classic PAT with `write:packages`, or a fine-grained token
+with Packages read/write on this repo.)
+
+## 3. First live test
 
 ```bash
 # copy this folder to TrueNAS, e.g. /mnt/Storage/Media/Disc_rips/arr-watcher
