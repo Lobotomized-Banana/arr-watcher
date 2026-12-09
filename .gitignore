@@ -1,0 +1,13 @@
+# secrets - never commit
+.env
+*.env
+!.env.template
+
+# runtime state
+data/
+*.log
+processed.json
+
+# python
+__pycache__/
+*.pyc

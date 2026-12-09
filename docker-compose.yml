@@ -1,0 +1,24 @@
+services:
+  arr-watcher:
+    build: .
+    image: arr-watcher:1.0
+    container_name: arr-watcher
+    restart: unless-stopped
+    user: "568:568"
+    environment:
+      # --- arr apps (same LAN box) ---
+      - RADARR_URL=http://192.168.1.38:30025
+      - RADARR_API_KEY=${RADARR_API_KEY}
+      - SONARR_URL=http://192.168.1.38:30113
+      - SONARR_API_KEY=${SONARR_API_KEY}
+      # --- paths (TrueNAS host /mnt/Storage/Media mounted as /media,
+      # --- identical to the arr containers' view) ---
+      - WATCH_DIR=/media/Disc_rips/encoded
+      - STATE_FILE=/data/processed.json
+      - POLL_INTERVAL=60
+      - RADARR_ROOT=/media
+      - SONARR_ROOT=/media/shows
+    volumes:
+      # TrueNAS host path -> /media (same mapping the arrs use)
+      - /mnt/Storage/Media:/media
+      - ./data:/data
